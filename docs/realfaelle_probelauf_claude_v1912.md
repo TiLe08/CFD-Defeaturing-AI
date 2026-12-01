@@ -43,7 +43,9 @@ Laptop-Lauf (`11_Realfaelle_rechnen`); dies ist der Funktionstest.
 - Danach: p-Residuum < 10⁻⁵, U bei 2·10⁻⁶ (Ziel 10⁻⁶) nach 4000 Iterationen. Ohne
   Function Objects lässt sich die Stabilität von Q hier nicht prüfen. Auf dem Laptop
   entscheidet das Stabilitätskriterium von Q (wie bei F3).
-- Original mit allen Features: checkMesh bestanden, 115 420 Zellen.
+- Original mit allen Features: checkMesh bestanden, 115 420 Zellen, Residuum U 1,7·10⁻⁶.
+  Q (Totaldruckverlust) liegt 10,9 % über dem voll defeatureten Bauteil: Hier sind die
+  Features deutlich wirksamer als in R1 und R3.
 
 ## Grenzen (für den Bericht)
 
