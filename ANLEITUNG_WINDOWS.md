@@ -103,6 +103,14 @@ Das ist der Datensatz für F5, einen echten 3D-Abschnitt eines Bipolarplatten-Ka
 2. Das Fenster offen lassen, bis `FERTIG` erscheint. Danach öffnet sich ein Ordner `CFD-Ergebnisse\f5_<Datum>`.
 3. Aus diesem Ordner die beiden Dateien `fuer_claude.txt` und `dataset_f5.parquet` an Claude schicken.
 
+## Schritt 11: Realfälle rechnen (ca. 2–4 Stunden)
+
+Hier werden drei Elektrolyseur-Bauteile mit vielen kleinen Features gerechnet: Bipolarplatte, Endplatte mit Anschluss und Zellrahmen. Das KI-Modell entscheidet, welche Features entfernt werden dürfen, danach wird nachgerechnet. Vorher prüft das Skript, ob sich die Wirkungen mehrerer Features addieren (Additivität). Es braucht die Datensätze aus den Schritten 5 bis 8 und 10.
+
+1. Doppelklick auf `11_Realfaelle_rechnen`.
+2. Das Fenster offen lassen, bis `FERTIG` erscheint. Abbrechen ist möglich, ein neuer Start rechnet nur, was fehlt. Danach öffnet sich ein Ordner `CFD-Ergebnisse\realfaelle_<Datum>`.
+3. Aus diesem Ordner die Datei `fuer_claude.txt` an Claude schicken.
+
 ## Wenn etwas schiefgeht
 
 Schick Claude einfach den Text aus dem Fenster: mit der Maus markieren, Strg+C, im Chat einfügen. Ein Foto vom Bildschirm geht auch. Häufige Fälle:

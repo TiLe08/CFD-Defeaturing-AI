@@ -3,8 +3,10 @@ distribution chamber (height H, 5 H x 5 H), turbulent (k-omega SST).
 
     inlet (x = 0) -> feed duct (3 H) -> chamber -> outlet (x = 8 H, whole face)
 
-The jet from the duct spreads in the chamber, with recirculation on both
-sides: the case of F3 in 3D. Target as F3: total pressure loss with bulk
+The duct sits at one side wall of the chamber (flush), so the jet attaches
+to that wall and recirculates on the other side. A centred duct gave a
+bistable, flapping jet (residuals stalled at 3e-4 in the first sandbox run).
+The case of F3 in 3D. Target as F3: total pressure loss with bulk
 velocities. The features are typical marks of a machined end plate.
 """
 from __future__ import annotations
@@ -37,8 +39,7 @@ class R2Params:
 
     def boxes(self) -> list[list[float]]:
         H, a = self.H, self.duct_len * self.H
-        zc = 0.5 * self.Z
-        return [[0.0, a + 0.5 * H, 0.0, H, zc - 0.5 * self.duct_w * H, zc + 0.5 * self.duct_w * H],
+        return [[0.0, a + 0.5 * H, 0.0, H, 0.0, self.duct_w * H],
                 [a, self.L, 0.0, H, 0.0, self.Z]]
 
     @property
@@ -55,7 +56,7 @@ class R2Params:
 
     @property
     def loc(self) -> tuple[float, float, float]:
-        return 0.3 * self.duct_len * self.H, 0.5 * self.H, 0.5 * self.Z + 0.13 * self.H
+        return 0.3 * self.duct_len * self.H, 0.5 * self.H, 0.5 * self.duct_w * self.H + 0.13 * self.H
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -64,17 +65,17 @@ class R2Params:
 def features(p: R2Params) -> list[RFeature]:
     H = p.H
     a = p.duct_len * H
-    zc = 0.5 * p.Z
+    zc = 0.5 * p.duct_w * H  # duct centre line
     F = lambda name, kind, x, z, wx, wz, h: RFeature(name, kind, x, z, wx * H, wz * H, h * H, H)  # noqa: E731
     return [
         F("Sensorbohrung", "hole", 1.5 * H, zc, 0.3, 0.3, 0.3),
         F("Schweißwulst", "rib_part", 2.0 * H, zc, 0.1, 0.8, 0.08),
         F("Gewindeauslauf-Nut", "groove_part", 2.6 * H, zc, 0.15, 0.8, 0.1),
-        F("Zuganker-Kopf 1", "boss", a + 1.5 * H, 1.0 * H, 0.6, 0.6, 0.3),
+        F("Zuganker-Kopf 1", "boss", a + 1.5 * H, 2.5 * H, 0.6, 0.6, 0.3),
         F("Zuganker-Kopf 2", "boss", a + 1.5 * H, 4.0 * H, 0.6, 0.6, 0.3),
         F("Stützrippe", "rib_part", a + 2.0 * H, zc, 0.2, 0.6, 0.2),
-        F("Schriftzug", "groove_part", a + 3.5 * H, zc, 1.0, 0.3, 0.05),
-        F("Ablaufbohrung", "hole", a + 4.0 * H, 0.8 * H, 0.4, 0.4, 0.4),
+        F("Schriftzug", "groove_part", a + 3.5 * H, 1.5 * H, 1.0, 0.3, 0.05),
+        F("Ablaufbohrung", "hole", a + 4.0 * H, 4.2 * H, 0.4, 0.4, 0.4),
     ]
 
 

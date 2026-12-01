@@ -89,7 +89,7 @@ def design_r1(raw: Path | None = None) -> list[dict]:
 
 def design_r2(raw: Path | None = None) -> list[dict]:
     from geometry.realcases import r2_endplate
-    return design("R2", r2_endplate, Re=1e4, raw=raw)
+    return design("R2", r2_endplate, Re=5e3, raw=raw)
 
 
 def design_r3(raw: Path | None = None) -> list[dict]:

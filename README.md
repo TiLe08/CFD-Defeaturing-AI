@@ -42,6 +42,8 @@ Die Ergebnisse von Claudes Testlauf liegen in `docs/ap2_testlauf_claude_v1912.md
 | F3 Einlass-Port: Zulaufkanal mit Stufe in die Kammer (rückwärtige Stufe), turbulent mit k-ω SST und Wandfunktionen (Spalding), Stufenkante mit Radius 0,05 H, Feature am Kammerboden 1–12 Stufenhöhen hinter der Stufe; Zielgröße Totaldruckverlust; Re 5·10³–3·10⁴, S/H 0,5–2, alle sieben Feature-Typen, keine Temperatur | `geometry/families/f3_port.py`, `cfd/templates/f3_port/`, `--design f3` (20 Basen × 10 Features) | Probelauf und Sandbox-Lauf |
 | F4 Pin-Flowfield: zwei versetzte Reihen quadratischer Pins (Ecken r = 0,1 H) zwischen Seitenwänden, Feature an der Seitenwand unter einem Pin (Re 10–60, a/H 0,5–1, Teilung 1,5–3 H, alle sieben Feature-Typen) | `geometry/families/f4_pins.py`, `--design f4` (20 Basen × 10 Features) | Probelauf und Sandbox-Lauf |
 | F5 Bipolarplatten-Kanal in 3D: Rechteckkanal (Breite W/H 1–3), ein Feature am Boden in Kanalmitte (Loch, Pin, Nut-Stück, Rippen-Stück mit Spannweite b), laminar, Re 20–200, h/H 0,1–0,5, keine Temperatur | `geometry/families/f5_duct.py`, `cfd/templates/f5_duct/`, `--design f5` (8 Basen × 6 Features) | Probelauf |
+| Realfälle R1 Bipolarplatte, R2 Endplatte mit Anschluss (turbulent), R3 Zellrahmen: benannte Features, Original / voll defeatured / KI-defeatured (H4), Einzel-Features | `geometry/realcases/`, `cfd/templates/real_*`, `pipeline/realcases.py`, `models/apply_real.py`, `pipeline/h4_report.py`, `--design r1/r2/r3` | Sandbox: R1, R3 komplett, R2 Original |
+| Additivität: F1 mit Slot 6 H, Einzel-, Zweier- und Dreier-Features | `--design additivity`, `pipeline/additivity.py` | Sandbox-Lauf |
 | Wärmeübergang: Temperatur als passiver Skalar auf dem fertigen Strömungsfeld (`scalarTransportFoam`), Feature-Wand isotherm, andere Wände adiabat, Pr = 3 (Wasser, 60–80 °C); Zielgröße Nusselt-Zahl, eigenes Label `relevant_th_tau*` | `cfd/templates/f1_channel/thermal/`, `cfd/postprocess.py` | F1 und F2; ca. +20 % Rechenzeit |
 | STL-Paket der Elektrolyseur-Modelle (Platte und Fluidraum, mm) | `pipeline/export_models.py` | F1 und F2 |
 
@@ -132,4 +134,4 @@ env/         environment.yml, requirements.txt
 data/        raw/, processed/ (nicht in git)
 ```
 
-Noch nicht enthalten: Realfälle (R1–R3).
+Unter Windows rechnet `windows/11_Realfaelle_rechnen.bat` (`scripts/run_real.sh`) Additivität und Realfälle samt KI-Entscheidung.
