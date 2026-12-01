@@ -24,6 +24,7 @@ Die Implementierung entstand unter Verwendung des KI-Assistenten Claude (Anthrop
 | Gate-1-Auswertung (Nullversuche, GCI, Laufzeit) | `pipeline/ap2_report.py` | auf den AP2-Ergebnissen |
 | STL: Hülle, Feature-Erkennung, Defeaturing (AP5, vorgezogen) | `stl/` | pytest an Testplatte mit 5 bekannten Features |
 | Größenregel B0 | `models/baselines.py` | pytest |
+| AP6 Auswertung B0/B1/M1 (LOFO, eingefrorenes Protokoll), H2 explorativ, LLM L0/L1, Übertragung 2D → 3D (Training F1–F4, Test F5) | `models/evaluate.py`, `models/explore_h2.py`, `models/llm.py`, `models/transfer_f5.py` | Laptop-Daten F1–F5; Ergebnisse in `docs/ap6_ergebnisse_*.md` |
 | Defeaturing-Tool mit Browser-Oberfläche | `app/` | pytest (API) und automatischer Browsertest |
 
 Die Ergebnisse von Claudes Testlauf liegen in `docs/ap2_testlauf_claude_v1912.md` als Vergleichswerte.

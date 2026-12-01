@@ -65,3 +65,36 @@ def test_explore_h2_variants_run_and_restore(tmp_path, monkeypatch):
     assert set(explore_h2.VARIANTS) <= set(res.model)
     assert "Re" not in explore_h2.VARIANTS["M1_flow_norm"]
     assert (tmp_path / "out" / "h2_explorativ.md").exists()
+
+
+def test_transfer_f5_never_trains_on_f5(tmp_path, monkeypatch):
+    from models import transfer_f5
+    monkeypatch.setattr(ev, "GRID", ev.GRID[:1])
+    monkeypatch.setattr(ev, "N_BOOT", 100)
+    monkeypatch.setattr(ev, "MODEL_SETS", dict(ev.MODEL_SETS))
+    rng = np.random.default_rng(1)
+    names = ("dataset_f1_alle", "dataset_f2_alle", "dataset_f3", "dataset_f4", "dataset_f5")
+    for fam, name in zip(("F1", "F2", "F3", "F4", "F5"), names):
+        n = 48 if fam == "F5" else 80
+        d = pd.DataFrame({
+            "feature_id": [f"{fam}_{i}" for i in range(n)],
+            "base_id": [f"{fam.lower()}_b{i // 6:03d}" for i in range(n)],
+            "family": fam, "kind": "rib",
+            "category": rng.choice(["convex", "concave"], n),
+            **{c: rng.random(n) + 0.1 for c in ev.GEO + ev.FLOW_ONLY if c not in ("is_convex", "has_sep")},
+            "has_sep": rng.random(n) > 0.5, "excluded": None,
+        })
+        d["dQ_rel"] = 0.04 * d.h_plus * (d.category == "convex") - 0.005
+        d.to_parquet(tmp_path / f"{name}.parquet")
+    seen = []
+    orig = ev.evaluate_split
+
+    def spy(df, y, train, test, groups, rng):
+        seen.append((set(df.family[train]), set(df.family[test])))
+        return orig(df, y, train, test, groups, rng)
+
+    monkeypatch.setattr(ev, "evaluate_split", spy)
+    res = transfer_f5.run(tmp_path, tmp_path / "out", taus=(0.010,))
+    assert seen == [({"F1", "F2", "F3", "F4"}, {"F5"})]
+    assert set(res.model) >= set(transfer_f5.CONFIRMATORY)
+    assert "H4 bestätigt" in (tmp_path / "out" / "transfer_f5.md").read_text()
