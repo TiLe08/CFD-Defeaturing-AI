@@ -64,12 +64,12 @@ def report(res: pd.DataFrame, n: int, n_base: int) -> str:
         lines.append(f"| {r.tau:.1%} | {name} | {r.specificity:.0%} | {r.recall:.0%} | {ap} | {mae} |")
     m = res[(res.tau == 0.010)].set_index("model")
     ok = m.loc["M1_flow", "recall"] >= 0.90 and m.loc["M1_flow", "specificity"] > m.loc["B1", "specificity"]
-    lines += ["", "## H4 (τ = 1 %)", "",
+    lines += ["", "## Kriterium Ü (τ = 1 %)", "",
               f"- M1_flow: Recall {m.loc['M1_flow', 'recall']:.0%} (Kriterium ≥ 90 %), "
               f"Spezifität {m.loc['M1_flow', 'specificity']:.0%} gegen B1 {m.loc['B1', 'specificity']:.0%}",
               f"- 95 %-Intervall Spezifität M1_flow − B1: "
               f"[{100 * m.loc['M1_flow', 'ci_lo_M1flow_B1']:+.0f}; {100 * m.loc['M1_flow', 'ci_hi_M1flow_B1']:+.0f}] pp",
-              f"- H4 bestätigt: {'ja' if ok else 'nein'}"]
+              f"- Kriterium Ü erfüllt: {'ja' if ok else 'nein'}"]
     return "\n".join(lines) + "\n"
 
 

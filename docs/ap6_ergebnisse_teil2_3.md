@@ -43,7 +43,7 @@ F5: 48 Features aus 8 Basen, alle gültig. Bei τ = 1 % sind 24 relevant.
 
 Spezifität (Recall).
 
-- **H4 bestätigt.** M1_flow erreicht auf F5 einen Recall von 100 % und eine
+- **Kriterium Ü (Übertragung) erfüllt.** M1_flow erreicht auf F5 einen Recall von 100 % und eine
   Spezifität von 83 %, B1 dagegen 0 %. Das 95 %-Intervall der Differenz liegt
   bei [+69; +100] pp.
 - Die Schwellenmodelle versagen bei der Übertragung: Die auf F1–F4 gewählten

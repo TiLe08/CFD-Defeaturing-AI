@@ -117,3 +117,9 @@ werden nur als explorativ berichtet und ersetzen nicht den Test von H2.
   Recall ≥ 0,90 erreicht und eine höhere Spezifität als B1 hat.
 - Grenze: F5 hat nur 48 Features aus 8 Basen, die Intervalle sind breit.
 - Aufruf: `python -m models.transfer_f5 --data <Ordner> --out results/ap6_f5`
+
+## Abweichung 2 (01.12.2026, nur Bezeichnung)
+
+Das Kriterium aus Teil 3 hieß „H4“. H4 ist im Handoff aber die Hypothese zu
+den Realfällen R1–R3. Das F5-Kriterium heißt deshalb ab jetzt „Kriterium Ü“
+(Übertragung 2D → 3D). Inhalt, Schwellen und Ergebnis bleiben unverändert.

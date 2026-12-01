@@ -97,4 +97,4 @@ def test_transfer_f5_never_trains_on_f5(tmp_path, monkeypatch):
     res = transfer_f5.run(tmp_path, tmp_path / "out", taus=(0.010,))
     assert seen == [({"F1", "F2", "F3", "F4"}, {"F5"})]
     assert set(res.model) >= set(transfer_f5.CONFIRMATORY)
-    assert "H4 bestätigt" in (tmp_path / "out" / "transfer_f5.md").read_text()
+    assert "Kriterium Ü erfüllt" in (tmp_path / "out" / "transfer_f5.md").read_text()
