@@ -99,3 +99,21 @@ werden nur als explorativ berichtet und ersetzen nicht den Test von H2.
   bewertet, ohne nachträglich gewählte Schwelle.
 - **H3:** bestätigt, wenn die mittlere Spezifität von L0 innerhalb ±5 Prozentpunkte von B1
   liegt und L1 mindestens die Hälfte des Abstands L0 → M1_flow schließt.
+
+## Teil 3: Übertragung auf 3D (F5), eingefroren am 01.12.2026, vor dem ersten Lauf auf F5
+
+- Daten: Training auf allen gültigen Features von F1–F4 (wie Teil 1), Test auf
+  `dataset_f5` (Tims Laptop-Lauf, Code-Stand 2d0d2a8). F5 wird nie zum Training
+  oder zur Wahl von Hyperparametern und Schwellen benutzt.
+- Modelle B0, B1, M1_geo, M1_flow genau wie in Teil 1: Hyperparameter und
+  Schwelle (Recall ≥ 0,95) aus der inneren LOFO über F1–F4.
+- Zusätzlich, nur explorativ: M1_geo_noRe und M1_flow_norm aus Abweichung 1.
+- Label Druck, Hauptauswertung τ = 1 %, Sensitivität 0,5 % und 2 %. Keine
+  Wärme (F5 ohne Temperaturrechnung).
+- Berichtet auf F5: Recall, Spezifität, Average Precision, MAE von ΔQ_rel,
+  95 %-Intervall der Spezifitätsdifferenz M1_flow − B1 aus einem
+  Cluster-Bootstrap über die 8 Basen (2000 Ziehungen).
+- Kriterium (H4, Übertragung 2D → 3D): bestätigt, wenn M1_flow auf F5 einen
+  Recall ≥ 0,90 erreicht und eine höhere Spezifität als B1 hat.
+- Grenze: F5 hat nur 48 Features aus 8 Basen, die Intervalle sind breit.
+- Aufruf: `python -m models.transfer_f5 --data <Ordner> --out results/ap6_f5`
