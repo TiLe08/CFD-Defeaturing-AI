@@ -30,7 +30,7 @@ if str(ROOT) not in sys.path:
 from cfd import case_a1, postprocess  # noqa: E402
 from geometry.features import Feature  # noqa: E402
 from geometry.families import f1_channel, f2_manifold, f3_port, f4_pins, f5_duct  # noqa: E402
-from geometry.realcases import r1_bipolar  # noqa: E402
+from geometry.realcases import r1_bipolar, r2_endplate, r3_frame  # noqa: E402
 
 # 2D families meshed with blockMesh + snappyHexMesh + extrudeMesh (template
 # f1_channel): geometry module and parameter class.
@@ -39,8 +39,10 @@ SNAPPY_FAMILIES = {"F1": (f1_channel, f1_channel.F1Params),
                    "F3": (f3_port, f3_port.F3Params),
                    "F4": (f4_pins, f4_pins.F4Params),
                    "F5": (f5_duct, f5_duct.F5Params),
-                   "R1": (r1_bipolar, r1_bipolar.R1Params)}
-REAL = ("R1",)  # real cases: own background box, one refinement box per kept feature
+                   "R1": (r1_bipolar, r1_bipolar.R1Params),
+                   "R2": (r2_endplate, r2_endplate.R2Params),
+                   "R3": (r3_frame, r3_frame.R3Params)}
+REAL = ("R1", "R2", "R3")  # real cases: own background box, one refinement box per kept feature
 THREE_D = ("F5",) + REAL  # real 3D meshes: no extrusion, no 2D fix, no temperature
 
 TEMPLATES = ROOT / "cfd" / "templates"
@@ -357,6 +359,11 @@ def run_step(case: Path, step: str, spec: dict, bashrc: str | None,
             ratio = p.H / p.y_top  # inlet / outlet height = outlet / inlet bulk velocity
             res["Q_name"] = "dp0"
             res["Q"] = res["dp"] + 0.5 * U * U * (1.0 - ratio ** 2)
+            res["Q_rel_sigma"] = res["dp_sigma"] / abs(res["Q"])
+        elif hasattr(p, "area_ratio"):  # real case with expansion (R2): same target as F3
+            U = spec["flow"]["U"]
+            res["Q_name"] = "dp0"
+            res["Q"] = res["dp"] + 0.5 * U * U * (1.0 - p.area_ratio ** 2)
             res["Q_rel_sigma"] = res["dp_sigma"] / abs(res["Q"])
         (case / "result.json").write_text(json.dumps(res, indent=2))
     else:

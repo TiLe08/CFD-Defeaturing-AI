@@ -657,8 +657,10 @@ DESIGNS = {"ap2": design_ap2, "f1": design_f1_lhs, "f2": design_f2_lhs, "f2_tria
            "f4_trial": design_f4_trial, "f5_trial": design_f5_trial, "f4": design_f4_lhs, "f3_trial": design_f3_trial,
            "f3": design_f3_lhs, "f5": design_f5_lhs, "additivity": design_additivity,
            # real cases: stage 2 reads decisions.json from the run folder
-           "r1": lambda raw=None: __import__("pipeline.realcases", fromlist=["x"]).design_r1(raw)}
-REAL_DESIGNS = ("r1",)
+           "r1": lambda raw=None: __import__("pipeline.realcases", fromlist=["x"]).design_r1(raw),
+           "r2": lambda raw=None: __import__("pipeline.realcases", fromlist=["x"]).design_r2(raw),
+           "r3": lambda raw=None: __import__("pipeline.realcases", fromlist=["x"]).design_r3(raw)}
+REAL_DESIGNS = ("r1", "r2", "r3")
 
 
 def plan(specs: list[dict], out: Path) -> pd.DataFrame:

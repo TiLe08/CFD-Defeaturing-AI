@@ -96,3 +96,6 @@ def build(p: R1Params, feats: list[RFeature], z0: float = 0.0, z1: float = 0.0):
             "wetted_area": float(regions["topWall"].area + regions["bottomWall"].area),
             "fluid_volume": float(mesh.volume), "bounds": mesh.bounds.tolist()}
     return mesh, regions, meta
+
+
+Params = R1Params
