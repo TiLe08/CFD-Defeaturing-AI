@@ -600,6 +600,45 @@ def design_f5_lhs(n_base: int = 8, k: int = 6, seed: int = F5_SEED) -> list[dict
                           spec(f"gci_with_n{n}", "gci_with", [feats[0]], m)]
     return specs
 
+
+# Additivity (prerequisite of H4): F1 with a wide slot (6 H) split into three
+# sub-slots of 2 H. Per base: three single features, the pair (f0, f1) and the
+# triple. Labels compare the sum of the single effects with the combined one.
+ADD_SEED = 2034
+
+
+def design_additivity(n_base: int = 10, seed: int = ADD_SEED) -> list[dict]:
+    from scipy.stats import qmc
+
+    p = F1Params(slot_w_max=6.0)
+    params = {k_: getattr(p, k_) for k_ in ("H", "L_up", "L_down", "slot_w_max", "slot_h_max")}
+    H, nu = p.H, 1e-6
+    (re_lo, re_hi), (h_lo, h_hi) = F1_RANGES["Re"], F1_RANGES["h_over_H"]
+    rng = np.random.default_rng(seed)
+    re_vals = 10 ** (np.log10(re_lo) + qmc.LatinHypercube(d=1, seed=seed).random(n_base)[:, 0]
+                     * (np.log10(re_hi) - np.log10(re_lo)))
+    specs = []
+    for b, Re in enumerate(re_vals):
+        base = f"add_b{b:03d}"
+        flow = {"U": float(Re * nu / H), "nu": nu, "Re": float(Re)}
+
+        def spec(cid, role, feats, mesh=F1_MESH_FINE):
+            return _spec(f"{base}_{cid}", base, role, params, feats, flow, mesh)
+
+        specs += [spec("without", "without", []), spec("base_coarse", "base_coarse", [], F1_MESH_COARSE)]
+        kinds = rng.permutation(ALL_KINDS)[:3]
+        feats = []
+        for j, (u_h, u_w, u_s) in enumerate(qmc.LatinHypercube(d=3, seed=seed + 1000 + b).random(3)):
+            kind = str(kinds[j])
+            h = 10 ** (np.log10(h_lo) + u_h * (np.log10(h_hi) - np.log10(h_lo)))
+            w = _width(u_w, kind, 0.1, 1.5)
+            centre = p.s_slot + (j - 1) * 2.0 * H  # sub-slots of 2 H, gaps >= 0.5 H
+            s = centre + (u_s - 0.5) * (1.5 - w) * H
+            feats.append({"kind": kind, "s": float(s), "w": float(w * H), "h": float(h * H)})
+            specs.append(spec(f"with_f{j}", "with", [feats[-1]]))
+        specs += [spec("combo_f01", "combo", feats[:2]), spec("combo_f012", "combo", feats)]
+    return specs
+
 def design_f1x() -> list[dict]:
     """F1 with the new feature types: 15 bases x 10 features (2 per type)."""
     return design_f1_lhs(n_base=15, k=10, seed=2028, kinds=NEW_KINDS, prefix="f1x")
@@ -616,7 +655,10 @@ DESIGNS = {"ap2": design_ap2, "f1": design_f1_lhs, "f2": design_f2_lhs, "f2_tria
            "f1_alle": lambda: design_f1_lhs() + design_f1x(),
            "f2_alle": lambda: design_f2_lhs() + design_f2x(),
            "f4_trial": design_f4_trial, "f5_trial": design_f5_trial, "f4": design_f4_lhs, "f3_trial": design_f3_trial,
-           "f3": design_f3_lhs, "f5": design_f5_lhs}
+           "f3": design_f3_lhs, "f5": design_f5_lhs, "additivity": design_additivity,
+           # real cases: stage 2 reads decisions.json from the run folder
+           "r1": lambda raw=None: __import__("pipeline.realcases", fromlist=["x"]).design_r1(raw)}
+REAL_DESIGNS = ("r1",)
 
 
 def plan(specs: list[dict], out: Path) -> pd.DataFrame:
@@ -677,7 +719,8 @@ def main(argv=None):
     ap.add_argument("--no-function-objects", action="store_true",
                     help="debug only, see cfd.run_case")
     a = ap.parse_args(argv)
-    df = plan(DESIGNS[a.design](), a.out)
+    fn = DESIGNS[a.design]
+    df = plan(fn(raw=a.out) if a.design in REAL_DESIGNS else fn(), a.out)
     if a.plan_only:
         print(df.to_string(index=False))
         return

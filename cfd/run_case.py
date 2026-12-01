@@ -21,6 +21,8 @@ import sys
 import time
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -28,6 +30,7 @@ if str(ROOT) not in sys.path:
 from cfd import case_a1, postprocess  # noqa: E402
 from geometry.features import Feature  # noqa: E402
 from geometry.families import f1_channel, f2_manifold, f3_port, f4_pins, f5_duct  # noqa: E402
+from geometry.realcases import r1_bipolar  # noqa: E402
 
 # 2D families meshed with blockMesh + snappyHexMesh + extrudeMesh (template
 # f1_channel): geometry module and parameter class.
@@ -35,8 +38,10 @@ SNAPPY_FAMILIES = {"F1": (f1_channel, f1_channel.F1Params),
                    "F2": (f2_manifold, f2_manifold.F2Params),
                    "F3": (f3_port, f3_port.F3Params),
                    "F4": (f4_pins, f4_pins.F4Params),
-                   "F5": (f5_duct, f5_duct.F5Params)}
-THREE_D = ("F5",)  # real 3D meshes: no extrusion, no 2D fix, no temperature
+                   "F5": (f5_duct, f5_duct.F5Params),
+                   "R1": (r1_bipolar, r1_bipolar.R1Params)}
+REAL = ("R1",)  # real cases: own background box, one refinement box per kept feature
+THREE_D = ("F5",) + REAL  # real 3D meshes: no extrusion, no 2D fix, no temperature
 
 TEMPLATES = ROOT / "cfd" / "templates"
 STEPS = ("blockMesh", "surfaceFeatureExtract", "snappyHexMesh", "extrudeMesh",
@@ -63,6 +68,8 @@ def mesh_layout(spec: dict) -> dict:
     configuration (slot size), never on the active feature. Runs with and
     without feature therefore share the same mesh outside the feature.
     """
+    if spec.get("family") in REAL:
+        return mesh_layout_real(spec)
     p = family_params(spec)
     m = spec["mesh"]
     H = p.H
@@ -100,6 +107,40 @@ def mesh_layout(spec: dict) -> dict:
         "_d": d, "_stl_z": (z0 - d, z1 + d), "_slot_x": p.s_slot,
         "_slot_z": 0.5 * p.z_width if spec.get("family") in THREE_D else None,
     }
+
+
+def mesh_layout_real(spec: dict) -> dict:
+    """Real cases: background box around the whole part, one refinement box
+    per feature listed in mesh.boxes (the original keeps all, a defeatured
+    variant only the kept ones; the rest of the mesh is identical)."""
+    p = family_params(spec)
+    m = spec["mesh"]
+    d = p.H / m["n_per_H"]
+    off = 0.37
+    lo, hi = p.bounds
+    ax = {}
+    for k, (a, b) in zip("XYZ", zip(lo, hi)):
+        if k == "Y":
+            a = -0.5 * p.H  # deepest concave feature
+        n0 = math.ceil(-a / d) + 2 if a < 0 else 2
+        a0 = -(n0 + off) * d if a <= 0 else a - (2 + off) * d
+        n = math.ceil((b - a0 + 2 * d) / d)
+        ax.update({f"{k}0": a0, f"{k}1": a0 + n * d, f"N{k}": n})
+    geo, reg = [], []
+    for i, b in enumerate(m.get("boxes", [])):
+        geo.append(f"    box{i} {{ type searchableBox; min ({b[0]:.10g} {b[2]:.10g} {b[4]:.10g}); "
+                   f"max ({b[1]:.10g} {b[3]:.10g} {b[5]:.10g}); }}")
+        reg.append(f"        box{i} {{ mode inside; levels ((1e15 {m['level_box']})); }}")
+    u_dir = np.zeros(3)
+    u_dir[p.inlet[0]] = -p.inlet[2]  # into the domain
+    loc = p.loc
+    return {**ax, "LEVEL_SURF": m["level_surf"], "LEVEL_BOX": m["level_box"],
+            "REFINE_GEOMETRY": "\n".join(geo), "REFINE_REGIONS": "\n".join(reg),
+            "UX": u_dir[0] * spec["flow"]["U"], "UY": u_dir[1] * spec["flow"]["U"],
+            "UZ": u_dir[2] * spec["flow"]["U"],
+            "LOC_X": loc[0] + 0.0123 * d, "LOC_Y": loc[1] + 0.0317 * d, "LOC_Z": loc[2] + 0.0213 * d,
+            "THICKNESS": d, "FLIP_NORMALS": "true" if m.get("flip_normals", True) else "false",
+            "_d": d, "_stl_z": (0.0, 0.0), "_slot_x": loc[0], "_slot_z": loc[2]}
 
 
 def family_params(spec: dict):
@@ -375,7 +416,7 @@ def _mesh_ok(case: Path) -> bool:
 
 
 def _may_shift(spec: dict) -> bool:
-    return (spec.get("role") == "with" and bool(spec["features"]) and not is_a1(spec)
+    return (spec.get("role") in ("with", "combo") and bool(spec["features"]) and not is_a1(spec)
             and spec.get("mesh_retry", {}).get("k", 0) < len(MESH_SHIFTS))
 
 
