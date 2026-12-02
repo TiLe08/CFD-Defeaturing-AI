@@ -117,3 +117,34 @@ werden nur als explorativ berichtet und ersetzen nicht den Test von H2.
   Recall ≥ 0,90 erreicht und eine höhere Spezifität als B1 hat.
 - Grenze: F5 hat nur 48 Features aus 8 Basen, die Intervalle sind breit.
 - Aufruf: `python -m models.transfer_f5 --data <Ordner> --out results/ap6_f5`
+
+## Abweichung 2 (01.12.2026, nur Bezeichnung)
+
+Das Kriterium aus Teil 3 hieß „H4“. H4 ist im Handoff aber die Hypothese zu
+den Realfällen R1–R3. Das F5-Kriterium heißt deshalb ab jetzt „Kriterium Ü“
+(Übertragung 2D → 3D). Inhalt, Schwellen und Ergebnis bleiben unverändert.
+
+## Teil 4: Realfälle R1–R3 (H4), eingefroren am 01.12.2026, vor der ersten Rechnung eines Realfalls
+
+- Bauteile: R1 Bipolarplatte, R2 Endplatte mit Medienanschluss, R3 Zellrahmen
+  (`docs/realfaelle_plan.md`). Die Features sind benannt und bekannt.
+- Regeln: M1_flow (Hauptregel) und B1 (Vergleich), trainiert auf allen gültigen
+  Features von F1–F5, Hyperparameter und Schwelle (Recall ≥ 0,95) aus der
+  inneren LOFO über F1–F5, Label Druck bei τ = 1 % (`models/apply_real.py`).
+  Kein Realfall wird zum Training oder zur Schwellenwahl benutzt.
+- Deskriptoren: aus der groben Basisrechnung des voll defeatureten Bauteils,
+  Definitionen wie im Training, in Richtung der lokalen Wandschubspannung.
+  Referenzlänge ist die örtliche Kanalhöhe, Referenzgeschwindigkeit das
+  Mittel des Profils über diese Höhe.
+- Rechnungen je Realfall: Original (alle Features, Verfeinerung um jedes
+  Feature), voll defeatured (keine Features, keine Verfeinerung), Kontrolle
+  (keine Features, alle Verfeinerungen), je Regel eine Variante mit den
+  behaltenen Features und nur deren Verfeinerung.
+- U_ΔQ je Realfall: |Q(Kontrolle) / Q(voll defeatured) − 1| (Einfluss der
+  Verfeinerung allein).
+- **H4** (Handoff) je Realfall und Regel: Zellreduktion
+  (Zellen Original − Zellen Variante) ≥ 80 % von (Zellen Original − Zellen
+  voll defeatured) und |Q(Variante) / Q(Original) − 1| < τ. Eine Abweichung
+  zählt nur, wenn sie größer als U_ΔQ ist. Fallstudie, n = 3, kein Test.
+- Zusätzlich berichtet: Fehler des vollen Defeaturings |Q(voll) / Q(Original) − 1|,
+  Laufzeit je Variante, Einzelentscheidungen je Feature.

@@ -153,7 +153,7 @@ def wall_data(case: Path, mesh: foamio.Mesh, patch: str, nu: float) -> tuple[pd.
         d = np.abs(((cc - fc) * n).sum(axis=1))
         tau = -nu * ut / d[:, None]
         source = "laminar_estimate"
-    df["tau_x"], df["tau_y"] = tau[:, 0], tau[:, 1]
+    df["tau_x"], df["tau_y"], df["tau_z"] = tau[:, 0], tau[:, 1], tau[:, 2]
     df["area"] = np.linalg.norm(mesh.face_areas(idx), axis=1)
     return df.sort_values("x").reset_index(drop=True), source
 
