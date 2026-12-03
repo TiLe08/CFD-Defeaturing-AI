@@ -51,3 +51,30 @@ def test_stage_two_keeps_only_decided_features(tmp_path):
     assert [s["role"] for s in var] == ["def_M1_flow"]  # B1 keeps all: same as original
     assert [f["name"] for f in var[0]["features"]] == names[:2]
     assert len(var[0]["mesh"]["boxes"]) == 2
+
+
+def _fake_run(raw, case_id, role, feats, q, cells, converged=True):
+    d = raw / case_id
+    d.mkdir(parents=True)
+    (d / "spec.json").write_text(json.dumps({"case_id": case_id, "base_id": "r1", "role": role,
+                                             "features": feats}))
+    (d / "status.json").write_text(json.dumps({"state": "solved"}))
+    (d / "result.json").write_text(json.dumps({"dp": q, "Q": q, "cells": cells, "checkmesh_ok": True,
+                                               "converged": converged, "Q_rel_sigma": 1.5e-4}))
+
+
+def test_h4_report_flags_not_converged_runs_instead_of_failing(tmp_path):
+    from pipeline import h4_report
+    feats = [{"name": "a", "kind": "boss"}, {"name": "b", "kind": "hole"}]
+    _fake_run(tmp_path, "r1_original", "original", feats, 1.03, 1000)
+    _fake_run(tmp_path, "r1_full_def", "full_def", [], 1.00, 900, converged=False)
+    _fake_run(tmp_path, "r1_full_def_box", "full_def_box", [], 1.0005, 1000)
+    _fake_run(tmp_path, "r1_single_f0", "single", feats[:1], 1.025, 950)
+    _fake_run(tmp_path, "r1_single_f1", "single", feats[1:], 1.001, 950)
+    _fake_run(tmp_path, "r1_def_M1_flow", "def_M1_flow", feats[:1], 1.028, 950)
+    (tmp_path / "decisions.json").write_text(json.dumps(
+        {"R1": {"M1_flow": {"a": True, "b": False}, "B1": {"a": True, "b": True}}}))
+    text = h4_report.report(tmp_path, ["r1"])
+    assert "nicht konvergiert: full_def (σ_iter 1.5e-04)" in text
+    assert "| R1 | voll defeatured* | 0 | 900 |" in text
+    assert "| R1 | M1_flow | 1 | 950 | 50% |" in text  # Q of M1 run and original converged
