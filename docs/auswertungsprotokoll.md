@@ -148,3 +148,12 @@ den Realfällen R1–R3. Das F5-Kriterium heißt deshalb ab jetzt „Kriterium �
   zählt nur, wenn sie größer als U_ΔQ ist. Fallstudie, n = 3, kein Test.
 - Zusätzlich berichtet: Fehler des vollen Defeaturings |Q(voll) / Q(Original) − 1|,
   Laufzeit je Variante, Einzelentscheidungen je Feature.
+
+## Abweichung 3 (03.12.2026, Realfälle)
+
+Grund: In Tims Lauf hat eine R2-Rechnung (turbulent) den Konvergenztest knapp
+verfehlt (relative Schwankung von Q 1,5·10⁻⁴ statt < 10⁻⁴ nach 4000 Iterationen),
+und die Auswertung brach ab. Teil 4 sagt nicht, wie solche Rechnungen zu
+behandeln sind. Ab jetzt werden sie nicht ausgeschlossen, sondern mit ihrer
+Schwankung σ_iter markiert (*). Fehlende oder nicht gelöste Rechnungen
+stoppen die Auswertung weiterhin. Kriterien und Schwellen bleiben unverändert.

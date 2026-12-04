@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Realfälle R1-R3 (H4) und Additivität: rechnen, KI-Entscheidung, Auswertung.
-# Aufruf: bash scripts/run_real.sh
+# Aufruf: bash scripts/run_real.sh            (alles, was fehlt, rechnen)
+#        bash scripts/run_real.sh bericht    (nichts rechnen, nur Bericht neu erstellen)
 # Wird von windows/11_Realfaelle_rechnen.bat aufgerufen. Abbrechen ist jederzeit
 # möglich; ein erneuter Start rechnet nur, was noch fehlt.
 set -euo pipefail
@@ -45,6 +46,11 @@ if [ -n "$missing" ]; then
 fi
 
 RAW="data/raw_real"
+if [ "${1:-}" = "bericht" ]; then
+    echo "=== Nur Bericht: es wird nichts neu gerechnet"
+    [ -f "$RAW/decisions.json" ] || { echo "FEHLER: Keine Ergebnisse gefunden. Bitte zuerst 11_Realfaelle_rechnen starten."; exit 1; }
+    $PY -m pipeline.additivity --raw data/raw_add --out "$RAW/additivitaet.md" >/dev/null
+else
 echo "=== 1/4 Additivität (ca. 70 kleine 2D-Fälle)"
 $PY -m pipeline.sweep --design additivity --out data/raw_add --workers "$FAD_WORKERS" $NO_FO_FLAG
 mkdir -p "$RAW"
@@ -62,6 +68,7 @@ echo "=== 4/4 Realfälle Stufe 2: KI-defeaturte Varianten"
 for d in r1 r2 r3; do
     $PY -m pipeline.sweep --design "$d" --out "$RAW" --workers "$FAD_WORKERS" $NO_FO_FLAG
 done
+fi
 $PY -m pipeline.h4_report --raw "$RAW" --cases r1 r2 r3 >/dev/null
 
 OUT="${WIN_HOME:-$HOME}/CFD-Ergebnisse/realfaelle_$(date +%Y-%m-%d_%H%M)"

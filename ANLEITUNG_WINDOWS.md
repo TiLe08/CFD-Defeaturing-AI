@@ -111,6 +111,8 @@ Hier werden drei Elektrolyseur-Bauteile mit vielen kleinen Features gerechnet: B
 2. Das Fenster offen lassen, bis `FERTIG` erscheint. Abbrechen ist möglich, ein neuer Start rechnet nur, was fehlt. Danach öffnet sich ein Ordner `CFD-Ergebnisse\realfaelle_<Datum>`.
 3. Aus diesem Ordner die Datei `fuer_claude.txt` an Claude schicken.
 
+Bricht das Fenster nach den Rechnungen mit einer Fehlermeldung ab, ist nichts verloren: Erst `Aktualisieren` doppelklicken, dann `12_Realfaelle_Bericht`. Das erstellt nur den Bericht neu (etwa 1 Minute) und rechnet nichts noch einmal.
+
 ## Wenn etwas schiefgeht
 
 Schick Claude einfach den Text aus dem Fenster: mit der Maus markieren, Strg+C, im Chat einfügen. Ein Foto vom Bildschirm geht auch. Häufige Fälle:
