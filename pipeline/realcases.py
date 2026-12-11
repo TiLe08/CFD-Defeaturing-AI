@@ -51,6 +51,27 @@ def _spec(family, case_id, role, params, feats, flow, mesh, boxes):
     return s
 
 
+def variant_id(family: str, rule: str, kept: list[str], raw: Path | None) -> str:
+    """Case id of the variant of one rule that keeps the features `kept`.
+
+    "<r>_def_<rule>" as long as that run does not exist yet or keeps the same
+    features. If the decision of a rule changed later (new training data),
+    the old run stays as it is and the new variant gets the kept features
+    as a 0/1 mask in its id, e.g. r1_def_M1_flow_00010001.
+    """
+    from cfd.run_case import planned_spec
+    cid = f"{family.lower()}_def_{rule}"
+    f = Path(raw) / cid / "spec.json" if raw else None
+    if f is None or not f.exists():
+        return cid
+    old = [x["name"] for x in planned_spec(json.loads(f.read_text()))["features"]]
+    if old == list(kept):
+        return cid
+    names = [x["name"] for x in json.loads((Path(raw) / f"{family.lower()}_original" / "spec.json")
+                                           .read_text())["features"]]
+    return cid + "_" + "".join("1" if n in kept else "0" for n in names)
+
+
 def design(family: str, module, Re: float, raw: Path | None = None) -> list[dict]:
     p = module.Params()
     feats = module.features(p)
@@ -77,7 +98,8 @@ def design(family: str, module, Re: float, raw: Path | None = None) -> list[dict
             kept = [f for f in feats if keep.get(f.name, True)]
             if len(kept) == len(feats):
                 continue  # identical to the original run
-            specs.append(_spec(family, cid(f"def_{rule}"), f"def_{rule}", params, kept, flow,
+            vid = variant_id(family, rule, [f.name for f in kept], raw)
+            specs.append(_spec(family, vid, f"def_{rule}", params, kept, flow,
                                R_MESH_FINE, _boxes(kept)))
     return specs
 

@@ -79,7 +79,10 @@ def descriptors(case: Path, spec: dict, wetted_area: float) -> pd.DataFrame:
         strip["tau_x"], strip["tau_y"] = -(tau_vec @ e), -(tau_vec @ t)
         prof = _profile(case, f, e, d)
         prof_in = prof[prof.y <= f.L_loc]
-        U_loc = float(np.trapezoid(prof_in.Ux, prof_in.y) / f.L_loc) if len(prof_in) > 2 else spec["flow"]["U"]
+        # magnitude: in a recirculation zone the mean along the wall-shear
+        # direction is negative, and a negative Re lies outside every
+        # training family (fix after the audit of 11.12.2026)
+        U_loc = abs(float(np.trapezoid(prof_in.Ux, prof_in.y) / f.L_loc)) if len(prof_in) > 2 else spec["flow"]["U"]
         ff = SimpleNamespace(s=0.0, w=w, h=f.h)
         fl = flow_descriptors(ff, strip, [pd.DataFrame({"tau_x": strip.tau_x, "tau_y": strip.tau_y,
                                                         "area": strip.area})],

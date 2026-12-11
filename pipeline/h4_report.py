@@ -11,6 +11,7 @@ from pathlib import Path
 import pandas as pd
 
 from pipeline.build_dataset import _q, exclusion_reason, load_cases
+from pipeline.realcases import variant_id
 
 TAU = 0.010
 RULES = ("M1_flow", "B1")
@@ -56,7 +57,8 @@ def evaluate(raw: Path, case: str) -> tuple[list[dict], pd.DataFrame]:
         if keep is None:
             continue
         kept = sum(keep.get(f["name"], True) for f in feats)
-        c = orig if kept == len(feats) else get(f"def_{rule}")
+        names = [f["name"] for f in feats if keep.get(f["name"], True)]
+        c = orig if kept == len(feats) else cases.get(variant_id(case.upper(), rule, names, raw))
         if _missing(c):
             rows.append({"case": case, "variant": rule, "kept": kept, "excluded": _missing(c)})
             continue

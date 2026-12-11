@@ -157,3 +157,37 @@ und die Auswertung brach ab. Teil 4 sagt nicht, wie solche Rechnungen zu
 behandeln sind. Ab jetzt werden sie nicht ausgeschlossen, sondern mit ihrer
 Schwankung σ_iter markiert (*). Fehlende oder nicht gelöste Rechnungen
 stoppen die Auswertung weiterhin. Kriterien und Schwellen bleiben unverändert.
+
+## Abweichung 4 (11.12.2026, Korrekturen nach der Prüfung, vor dem Lauf festgelegt)
+
+Grund: Eine Prüfung des ganzen Projekts vor der Abgabe fand fünf Punkte. Die
+Korrekturen sind hier festgelegt, bevor sie laufen; Kriterien, Schwellen,
+Modelle und Hyperparameter-Raster bleiben unverändert.
+
+1. **Konvergenz (Beschreibung):** Ein Fall gilt als konvergiert, wenn die
+   Residuen ihre Grenze erreichen **oder** Q stabil ist (σ_iter < 10⁻⁴). So
+   steht es im Code seit AP2; der Bericht beschrieb es bisher mit „und“.
+2. **F3-Neurechnung:** Die Basen f3_b013 (alle Fälle, σ_iter bis 5,8·10⁻³)
+   und f3_b001 (f3_b001_with_f8, σ_iter 4·10⁻³) werden mit gleichem Netz neu
+   gerechnet: kein Residuen-Stopp, 8000 Iterationen, Mittel über die letzten
+   2000 (`pipeline/rerun_unsteady.py`). Für diese 22 Fälle entscheidet damit
+   allein der Stabilitätstest. Wer ihn verfehlt, wird wie bisher als „not
+   converged“ ausgeschlossen. Danach laufen Teil 1, Abweichung 1, Teil 3
+   und Teil 4 unverändert auf dem neuen F3-Datensatz. Die bisherigen
+   Ergebnisse bleiben als „vor Abweichung 4“ erhalten und werden mit
+   berichtet.
+3. **LLM:** Abfragen, die mit einer Zeitüberschreitung endeten (6), werden
+   wiederholt. L1-Abfragen, deren Beispiele aus f3_b013/f3_b001 stammen,
+   werden neu gestellt, weil sich deren gemessenes ΔQ ändert. Alle anderen
+   Antworten bleiben.
+4. **Realfälle, Deskriptoren:** Die örtliche Geschwindigkeit geht als
+   Betrag ein (`models/apply_real.py`). Vorher war sie im Rückströmgebiet
+   negativ (R2, Zuganker-Kopf 1: Re = −238). Ändert sich eine Entscheidung,
+   wird die neue Variante gerechnet; die alte Rechnung bleibt erhalten.
+5. **GCI:** Die bereits gerechneten GCI-Fälle aller Familien werden
+   ausgewertet (`pipeline/gci_report.py`), bisher war nur F1 belegt.
+
+Zusätzlich berichtet (nur Sensitivität, keine neue Entscheidung): H1 ohne
+die Gravuren (94 Features, alle irrelevant).
+
+Aufruf: `windows/13_Korrekturen_rechnen.bat` (`scripts/run_korrekturen.sh`).
