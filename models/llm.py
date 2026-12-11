@@ -12,7 +12,11 @@ the feature type) and answers with JSON
 - LOFO as for M1: examples only from the other families.
 - Invalid answers are counted and treated as "keep".
 - Every answer is cached in a JSONL file, so an interrupted run continues
-  where it stopped.
+  where it stopped. Failed requests (timeouts) are cached as "ERROR ..." and
+  asked again on the next run. Each L1 record stores its examples with their
+  dQ_rel; when a label changes (e.g. after a rerun of a base), the affected
+  prompts are asked again. Records written before this was stored are
+  checked with --stale-bases instead.
 
 Usage:
     python -m models.llm --data data/processed --out results/ap6_llm --model qwen2.5:7b
@@ -140,8 +144,23 @@ class Cache:
                     r = json.loads(line)
                     self.data[r["key"]] = r
 
-    def get(self, key):
-        return self.data.get(key)
+    def get(self, key, examples=None, stale_bases=()):
+        """Cached record, or None if it must be asked (again).
+
+        examples: list of [feature_id, dQ_rel] of the current L1 prompt.
+        stale_bases: base ids whose labels changed since records without
+        stored examples were written.
+        """
+        rec = self.data.get(key)
+        if rec is None or str(rec.get("answer", "")).startswith("ERROR"):
+            return None
+        if examples:
+            if "examples" in rec:
+                if rec["examples"] != examples:
+                    return None
+            elif any(fid.rsplit("_with_", 1)[0] in stale_bases for fid, _ in examples):
+                return None
+        return rec
 
     def put(self, rec):
         self.data[rec["key"]] = rec
@@ -149,8 +168,14 @@ class Cache:
             f.write(json.dumps(rec) + "\n")
 
 
+def _examples(df: pd.DataFrame, order) -> list | None:
+    if not order:
+        return None
+    return [[str(df.feature_id[j]), round(float(df.dQ_rel[j]), 5)] for j in order]
+
+
 def run_queries(df: pd.DataFrame, ask, model: str, cache: Cache, tau: float = TAU,
-                log=print) -> pd.DataFrame:
+                log=print, stale_bases=()) -> pd.DataFrame:
     """All L0 and L1 queries (LOFO). ask(prompt) -> answer text."""
     rng = np.random.default_rng(ev.SEED)
     jobs = []
@@ -162,21 +187,26 @@ def run_queries(df: pd.DataFrame, ask, model: str, cache: Cache, tau: float = TA
             for rep in range(N_REP):
                 order = list(rng.permutation(nn)) if rep else nn
                 jobs.append(("L1", rep, i, order))
-    n_todo = sum(cache.get(f"{model}|{v}|{df.feature_id[i]}|{r}") is None for v, r, i, _ in jobs)
+    stale_bases = tuple(stale_bases)
+    n_todo = sum(cache.get(f"{model}|{v}|{df.feature_id[i]}|{r}", _examples(df, o), stale_bases) is None
+                 for v, r, i, o in jobs)
     log(f"{len(jobs)} Abfragen, davon {n_todo} noch offen")
     t0, done = time.time(), 0
     out = []
     for variant, rep, i, order in jobs:
         row = df.loc[i]
         key = f"{model}|{variant}|{row.feature_id}|{rep}"
-        rec = cache.get(key)
+        ex = _examples(df, order)
+        rec = cache.get(key, ex, stale_bases)
         if rec is None:
             prompt = build_prompt(row, [df.loc[j] for j in order] if order else None, tau)
             try:
                 text = ask(prompt)
-            except Exception as exc:  # noqa: BLE001 - counted as invalid
+            except Exception as exc:  # noqa: BLE001 - counted as invalid, asked again next run
                 text = f"ERROR {exc}"
             rec = {"key": key, "answer": text}
+            if ex:
+                rec["examples"] = ex
             cache.put(rec)
             done += 1
             if done % 50 == 0:
@@ -254,11 +284,20 @@ def main(argv=None):
     ap.add_argument("--out", type=Path, default=Path("results") / "ap6_llm")
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--url", default=OLLAMA_URL)
+    ap.add_argument("--stale-bases", nargs="*", default=[],
+                    help="bases whose labels changed: ask old L1 records with these examples again")
+    ap.add_argument("--retries", type=int, default=2,
+                    help="extra passes over failed requests (timeouts)")
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
     df = ev.load(a.data)
     cache = Cache(a.out / f"antworten_{a.model.replace(':', '_').replace('/', '_')}.jsonl")
-    ans = run_queries(df, lambda p: ollama_ask(p, a.model, a.url), a.model, cache)
+    ask = lambda p: ollama_ask(p, a.model, a.url)  # noqa: E731
+    ans = run_queries(df, ask, a.model, cache, stale_bases=a.stale_bases)
+    for _ in range(a.retries):
+        if ans.valid.all():
+            break
+        ans = run_queries(df, ask, a.model, cache, stale_bases=a.stale_bases)
     ans.to_csv(a.out / "antworten.csv", index=False)
     res = evaluate_answers(df, ans)
     res.to_csv(a.out / "metriken_llm.csv", index=False)

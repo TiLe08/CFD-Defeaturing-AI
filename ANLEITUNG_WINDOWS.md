@@ -113,6 +113,15 @@ Hier werden drei Elektrolyseur-Bauteile mit vielen kleinen Features gerechnet: B
 
 Bricht das Fenster nach den Rechnungen mit einer Fehlermeldung ab, ist nichts verloren: Erst `Aktualisieren` doppelklicken, dann `12_Realfaelle_Bericht`. Das erstellt nur den Bericht neu (etwa 1 Minute) und rechnet nichts noch einmal.
 
+## Schritt 13: Korrekturen rechnen (ca. 1,5–3 Stunden)
+
+Nach der Prüfung vom 11.12.2026 werden fünf Punkte korrigiert: GCI aller Familien auswerten, zwei unruhige F3-Basen mit langer Mittelung neu rechnen, die Modelle und das LLM neu auswerten (nur die geänderten Abfragen) und die Realfälle mit korrigierten Deskriptoren neu entscheiden. Alte Ergebnisse bleiben erhalten.
+
+1. Doppelklick auf `Aktualisieren` (holt den neuen Code).
+2. Doppelklick auf `13_Korrekturen_rechnen`.
+3. Das Fenster offen lassen, bis `FERTIG` erscheint. Abbrechen ist möglich, ein neuer Start macht dort weiter. Danach öffnet sich ein Ordner `CFD-Ergebnisse\korrekturen_<Datum>`.
+4. Aus diesem Ordner die Dateien `fuer_claude.txt` und `fuer_claude_alles.zip` an Claude schicken.
+
 ## Wenn etwas schiefgeht
 
 Schick Claude einfach den Text aus dem Fenster: mit der Maus markieren, Strg+C, im Chat einfügen. Ein Foto vom Bildschirm geht auch. Häufige Fälle:
