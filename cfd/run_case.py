@@ -76,7 +76,7 @@ def mesh_layout(spec: dict) -> dict:
     m = spec["mesh"]
     H = p.H
     d = H / m["n_per_H"]  # background cell size
-    off = 0.37  # keeps background faces away from walls and locationInMesh
+    off = m.get("bg_offset", 0.37)  # keeps background faces away from walls and locationInMesh
     x0 = -(2 + off) * d
     nx = math.ceil((p.L - x0 + 2 * d) / d)
     y_low = p.slot_h_max * H

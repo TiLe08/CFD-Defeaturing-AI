@@ -191,3 +191,24 @@ Zusätzlich berichtet (nur Sensitivität, keine neue Entscheidung): H1 ohne
 die Gravuren (94 Features, alle irrelevant).
 
 Aufruf: `windows/13_Korrekturen_rechnen.bat` (`scripts/run_korrekturen.sh`).
+
+## Abweichung 5 (15.12.2026, explorativ, nach Kenntnis der Ergebnisse)
+
+Grund: Nach Abweichung 4 verfehlt H1 bei τ = 1 % das Teilkriterium „Recall
+nicht schlechter als B1“ (M1_flow 93 % gegen B1 96 %), während der
+Spezifitätsgewinn (+31 pp, 4/4 Folds) stabil bleibt. Diese Abweichung wurde
+**nach** dem Ergebnis festgelegt. Sie ist deshalb ausdrücklich explorativ und
+ändert die Bewertung von H1 nicht: H1 bleibt bei τ = 1 % „nicht erfüllt“.
+
+1. **Vergleich bei gleicher Sicherheit:** Die Recall-Vorgabe auf den
+   Trainingsfamilien (bestätigend 0,95) wird für alle Modelle gleich auf
+   0,95 / 0,96 / 0,97 / 0,98 / 0,99 gesetzt; sonst alles wie Teil 1
+   (`models/explore_recall.py`). Berichtet werden alle Stufen, nicht nur
+   eine günstige.
+2. **GCI nachrechnen:** Die GCI-Fälle, bei denen `checkMesh` scheiterte
+   (5 von 14 Basen), werden mit einem um 1 % einer feinen Zelle
+   verschobenen Hintergrundnetz neu vernetzt (wie die Netz-Wiederholung der
+   Merkmalsfälle seit AP3). Das betrifft nur die Unsicherheitsangabe
+   (Anhang Netzstudie), keine Labels und keine Hypothese.
+
+Aufruf: `windows/14_GCI_nachrechnen.bat` (`scripts/run_gci_nachrechnen.sh`).

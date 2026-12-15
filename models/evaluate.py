@@ -74,8 +74,10 @@ def label(df: pd.DataFrame, target: str = "dp", tau: float = 0.010) -> pd.Series
 # Thresholds and metrics
 # --------------------------------------------------------------------------
 
-def threshold_for_recall(score, y, target: float = RECALL_TARGET) -> float:
-    """Largest t with recall(score >= t) >= target on (score, y)."""
+def threshold_for_recall(score, y, target: float | None = None) -> float:
+    """Largest t with recall(score >= t) >= target on (score, y).
+    target None = RECALL_TARGET at call time (models/explore_recall.py varies it)."""
+    target = RECALL_TARGET if target is None else target
     score, y = np.asarray(score, float), np.asarray(y, int)
     pos = np.sort(score[y == 1])
     if len(pos) == 0:
