@@ -122,6 +122,15 @@ Nach der Prüfung vom 11.12.2026 werden fünf Punkte korrigiert: GCI aller Famil
 3. Das Fenster offen lassen, bis `FERTIG` erscheint. Abbrechen ist möglich, ein neuer Start macht dort weiter. Danach öffnet sich ein Ordner `CFD-Ergebnisse\korrekturen_<Datum>`.
 4. Aus diesem Ordner die Dateien `fuer_claude.txt` und `fuer_claude_alles.zip` an Claude schicken.
 
+## Schritt 14: GCI nachrechnen (ca. 1 Stunde)
+
+Bei 5 von 14 Netzstudien-Basen ist ein Netz an ein, zwei Zellflächen zu schief geworden (`checkMesh`). Diese Netze werden minimal verschoben neu erzeugt und gerechnet. Alte Rechnungen bleiben erhalten.
+
+1. Doppelklick auf `Aktualisieren` (holt den neuen Code).
+2. Doppelklick auf `14_GCI_nachrechnen`.
+3. Das Fenster offen lassen, bis `FERTIG` erscheint. Danach öffnet sich ein Ordner `CFD-Ergebnisse\gci_<Datum>`.
+4. Aus diesem Ordner die Datei `fuer_claude.txt` an Claude schicken.
+
 ## Wenn etwas schiefgeht
 
 Schick Claude einfach den Text aus dem Fenster: mit der Maus markieren, Strg+C, im Chat einfügen. Ein Foto vom Bildschirm geht auch. Häufige Fälle:
