@@ -220,8 +220,8 @@ ist, ob das am Ansatz (LLM mit Deskriptoren als Text) oder nur an der Größe de
 Modells liegt. Die Abweichung wurde **nach** dem qwen-Ergebnis festgelegt, ist
 deshalb explorativ und ändert die Bewertung von H3 nicht: H3 bleibt widerlegt.
 
-- Modell: Gemini über die Google-API (`gemini-4-carbon`, ersatzweise
-  `gemini-4-hydrogen`), Standard-Temperatur von Google (für Modelle mit
+- Modell: Gemini über die Google-API (`gemini-4-neon`, Wahl von Tim),
+  Standard-Temperatur von Google (für Modelle mit
   Denkphase wird von Temperatur 0 abgeraten), Denkstufe „low“, JSON-Antwort.
 - Stichprobe: je Familie F1–F4 30 Features, innerhalb der Familie nach Label
   (Druck, τ = 1 %) geschichtet, Seed fest (`models/llm_gemini.py`,
@@ -233,7 +233,7 @@ deshalb explorativ und ändert die Bewertung von H3 nicht: H3 bleibt widerlegt.
   Stichprobe. Zusätzlich: Anteil der Antworten, deren Entscheidung der eigenen
   ΔQ-Schätzung widerspricht, Vielfalt der L0-Schätzungen, MAE der Schätzung,
   Übereinstimmung der L1-Wiederholungen, Token und Kosten.
-- Kostengrenze je Lauf (15 USD bzw. 6 USD); der API-Schlüssel wird nicht gespeichert.
+- Kostengrenze 18 USD je Lauf (Guthaben 19 USD); der API-Schlüssel wird nicht gespeichert.
 - Grenze: 30 Features je Familie, die Spezifität je Fold beruht auf etwa
   15–22 nicht relevanten Features; Unterschiede unter etwa 10 pp sind nicht belastbar.
 

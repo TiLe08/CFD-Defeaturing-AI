@@ -68,7 +68,7 @@ def test_gemini_retries_falls_back_and_logs_cost(tmp_path):
     assert sleeps == [3.5]
     assert "thinkingConfig" in calls[0]["generationConfig"]
     assert "thinkingConfig" not in calls[2]["generationConfig"]
-    assert u.tokens_in == 100 and u.tokens_out == 70
+    assert u.tokens_in == 100 and u.tokens_out == 70 and u.tokens_thoughts == 50
     assert u.usd == pytest.approx((100 * 4 + 70 * 20) / 1e6)
     assert g.Usage(tmp_path / "n.jsonl", "gemini-4-carbon").calls == 1  # survives a restart
 
