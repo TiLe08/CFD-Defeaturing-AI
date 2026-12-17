@@ -37,7 +37,7 @@ import pandas as pd
 from models import evaluate as ev
 from models import llm
 
-DEFAULT_MODEL = "gemini-4-carbon"
+DEFAULT_MODEL = "gemini-4-neon"
 API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 # USD per 1M tokens (input, output incl. thinking), Google price list as of 17.12.2026
 PRICES = {
@@ -90,7 +90,7 @@ class Usage:
 
     def __init__(self, path: Path, model: str, price=None):
         self.path, self.model = path, model
-        self.price = price or PRICES.get(model, PRICES[DEFAULT_MODEL])
+        self.price = price or PRICES.get(model, PRICES[DEFAULT_MODEL])  # unknown model: neon prices
         self.tokens_in = self.tokens_out = self.tokens_thoughts = self.calls = 0
         if path.exists():
             for line in path.read_text().splitlines():

@@ -40,15 +40,10 @@ QWEN="$(find_file results/korrektur/llm/antworten_qwen2.5_7b.jsonl antworten_qwe
 echo "  qwen-Antworten: ${QWEN:-nicht gefunden (Vergleich dann ohne qwen)}"
 
 echo
-echo "=== Modell wählen"
-echo "  1 = gemini-4-carbon   (stärkstes Modell, etwa 5-15 USD für den ganzen Lauf)"
-echo "  2 = gemini-4-hydrogen (günstiger, etwa 2-5 USD, auch mit Gratis-Schlüssel)"
-read -r -p "Bitte 1 oder 2 eingeben und Enter drücken [1]: " CHOICE
-case "${CHOICE:-1}" in
-    2) MODEL="gemini-4-hydrogen"; MAXUSD=6 ;;
-    *) MODEL="gemini-4-carbon"; MAXUSD=15 ;;
-esac
-echo "  Modell: $MODEL, Kostengrenze $MAXUSD USD (danach hält der Lauf an)"
+MODEL="gemini-4-neon"
+MAXUSD=12
+echo "=== Modell: $MODEL (etwa 4-11 USD für den ganzen Lauf)"
+echo "  Kostengrenze $MAXUSD USD, danach hält der Lauf an. Ein neuer Start macht weiter."
 
 echo
 echo "=== API-Schlüssel"
@@ -66,8 +61,8 @@ if ! $PY -m models.llm_gemini --data "$DATA" --out "$OUT_LOCAL" --model "$MODEL"
     echo
     echo "Die Testabfrage ging schief (Meldung von Google steht oben)."
     echo "- 'API key not valid': Schlüssel falsch kopiert, bitte neu starten."
-    echo "- 'quota', 'limit: 0' oder 'billing': für dieses Modell fehlt Guthaben;"
-    echo "  neu starten und Modell 2 wählen oder in Google AI Studio die Abrechnung einrichten."
+    echo "- 'quota', 'limit: 0' oder 'billing': gemini-4-neon hat keine Gratis-Stufe;"
+    echo "  in Google AI Studio die Abrechnung für den Schlüssel einrichten und neu starten."
     exit 1
 fi
 
