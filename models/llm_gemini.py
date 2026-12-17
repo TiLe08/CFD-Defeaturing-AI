@@ -91,7 +91,7 @@ class Usage:
     def __init__(self, path: Path, model: str, price=None):
         self.path, self.model = path, model
         self.price = price or PRICES.get(model, PRICES[DEFAULT_MODEL])
-        self.tokens_in = self.tokens_out = self.calls = 0
+        self.tokens_in = self.tokens_out = self.tokens_thoughts = self.calls = 0
         if path.exists():
             for line in path.read_text().splitlines():
                 if line.strip():
@@ -101,6 +101,7 @@ class Usage:
         self.calls += 1
         self.tokens_in += r.get("in", 0)
         self.tokens_out += r.get("out", 0)
+        self.tokens_thoughts += r.get("thoughts", 0)
 
     @property
     def usd(self) -> float:
@@ -243,7 +244,7 @@ def mae_estimate(df: pd.DataFrame, ans: pd.DataFrame) -> float:
 
 
 def report(res: pd.DataFrame, cons: dict, maes: dict, model: str, usage: Usage,
-           n_feat: int, out: Path, open_queries: int) -> str:
+           n_feat: int, out: Path, open_queries: int, n_all: int | None = None) -> str:
     spec = res.pivot(index="fold", columns="model", values="specificity")
     rec = res.pivot(index="fold", columns="model", values="recall")
     nrel = res[res.model == res.model.iloc[0]].set_index("fold")
@@ -279,11 +280,25 @@ def report(res: pd.DataFrame, cons: dict, maes: dict, model: str, usage: Usage,
     for who, c in cons.items():
         L.append(f"| {who} | {c['invalid']} | {c['contradiction']:.0%} | {c['l0_distinct']} | "
                  f"{c['l0_top_share']:.0%} | {c['l1_agree']:.0%} | {maes[who]:.4f} |")
-    L += ["", "## Kosten", "",
-          f"- {usage.calls} Gemini-Abfragen, {usage.tokens_in:,} Eingabe-Token, "
-          f"{usage.tokens_out:,} Ausgabe-Token (mit Denk-Token)",
-          f"- Kosten etwa {usage.usd:.2f} USD (Preise {usage.price[0]:g}/{usage.price[1]:g} USD "
-          "je 1 Mio. Token)", ""]
+    n = max(usage.calls, 1)
+    pin, pout = usage.price
+    answer = usage.tokens_out - usage.tokens_thoughts
+    c_in, c_ans, c_th = (usage.tokens_in * pin / 1e6, answer * pout / 1e6,
+                         usage.tokens_thoughts * pout / 1e6)
+    L += ["", "## Kosten (tatsächlich gemessen)", "",
+          f"{usage.calls} Gemini-Abfragen, Preise {pin:g} USD (Eingabe) und {pout:g} USD "
+          "(Ausgabe inkl. Denken) je 1 Mio. Token.", "",
+          "| | Token gesamt | Token je Abfrage | Kosten gesamt | Kosten je Abfrage |",
+          "| --- | --- | --- | --- | --- |"]
+    for name, tok, usd in (("Eingabe", usage.tokens_in, c_in), ("Antwort", answer, c_ans),
+                           ("Denken", usage.tokens_thoughts, c_th),
+                           ("Summe", usage.tokens_in + usage.tokens_out, usage.usd)):
+        L.append(f"| {name} | {tok:,} | {tok / n:,.0f} | {usd:.2f} USD | {100 * usd / n:.3f} US-Cent |")
+    if usage.calls and n_all:
+        q_all = n_all * (1 + llm.N_REP)
+        L += ["", f"Hochgerechnet auf alle {q_all} Abfragen (voller Lauf wie qwen): "
+              f"etwa {usage.usd / usage.calls * q_all:.0f} USD."]
+    L.append("")
     text = "\n".join(L) + "\n"
     (out / "auswertung_llm_gemini.md").write_text(text)
     return text
@@ -344,7 +359,7 @@ def main(argv=None):
     cons[a.model], maes[a.model] = consistency(gem), mae_estimate(df, gem)
     res = compare(df, ids, cols)
     res.to_csv(a.out / "metriken_llm_gemini.csv", index=False)
-    print(report(res, cons, maes, a.model, usage, len(ids), a.out, open_q))
+    print(report(res, cons, maes, a.model, usage, len(ids), a.out, open_q, len(df)))
     if open_q:
         print(f"Es fehlen noch {open_q} Antworten. Ein neuer Start fragt nur diese ab.")
 
