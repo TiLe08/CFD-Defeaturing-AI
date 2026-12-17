@@ -175,8 +175,12 @@ def _examples(df: pd.DataFrame, order) -> list | None:
 
 
 def run_queries(df: pd.DataFrame, ask, model: str, cache: Cache, tau: float = TAU,
-                log=print, stale_bases=()) -> pd.DataFrame:
-    """All L0 and L1 queries (LOFO). ask(prompt) -> answer text."""
+                log=print, stale_bases=(), subset=None) -> pd.DataFrame:
+    """All L0 and L1 queries (LOFO). ask(prompt) -> answer text.
+
+    subset: feature ids to ask (default all). The example order of L1 is drawn
+    for all features first, so a subset gets exactly the prompts of a full run.
+    """
     rng = np.random.default_rng(ev.SEED)
     jobs = []
     for f in sorted(df.family.unique()):
@@ -187,6 +191,9 @@ def run_queries(df: pd.DataFrame, ask, model: str, cache: Cache, tau: float = TA
             for rep in range(N_REP):
                 order = list(rng.permutation(nn)) if rep else nn
                 jobs.append(("L1", rep, i, order))
+    if subset is not None:
+        keep_ids = set(subset)
+        jobs = [j for j in jobs if df.feature_id[j[2]] in keep_ids]
     stale_bases = tuple(stale_bases)
     n_todo = sum(cache.get(f"{model}|{v}|{df.feature_id[i]}|{r}", _examples(df, o), stale_bases) is None
                  for v, r, i, o in jobs)

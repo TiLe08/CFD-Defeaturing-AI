@@ -131,6 +131,18 @@ Bei 5 von 14 Netzstudien-Basen ist ein Netz an ein, zwei Zellflächen zu schief 
 3. Das Fenster offen lassen, bis `FERTIG` erscheint. Danach öffnet sich ein Ordner `CFD-Ergebnisse\gci_<Datum>`.
 4. Aus diesem Ordner die Datei `fuer_claude.txt` an Claude schicken.
 
+## Schritt 15: LLM-Vergleich mit Gemini (ca. 15–40 Minuten, kostet etwas)
+
+Dieselben Fragen wie in Schritt 9 gehen an ein großes Gemini-Modell über die Google-API, aber nur für eine Stichprobe von 120 Features (480 Abfragen). Du brauchst deinen Gemini-API-Schlüssel aus Google AI Studio.
+
+1. Doppelklick auf `Aktualisieren` (holt den neuen Code).
+2. Doppelklick auf `15_LLM_Gemini`.
+3. Das Skript fragt nach dem Modell: `1` (stärkstes Modell, etwa 5–15 USD) oder `2` (günstiger, etwa 2–5 USD, geht auch mit einem Gratis-Schlüssel). Zahl eingeben, Enter.
+4. Dann den API-Schlüssel einfügen: in Google AI Studio kopieren, im Fenster **Rechtsklick** (fügt ein), Enter. Man sieht dabei nichts, das ist Absicht. Der Schlüssel wird nirgends gespeichert. **Schick den Schlüssel nie an Claude oder in den Chat.**
+5. Zuerst kommt eine Testabfrage. Geht sie schief, steht die Meldung von Google im Fenster, darunter was zu tun ist.
+6. Das Fenster offen lassen, bis `FERTIG` erscheint. Ist die Kostengrenze erreicht, hält der Lauf an; ein neuer Start fragt nur die fehlenden Antworten ab. Danach öffnet sich ein Ordner `CFD-Ergebnisse\llm_gemini_<Datum>`.
+7. Aus diesem Ordner die Dateien `fuer_claude.txt` und `antworten_gemini-….jsonl` an Claude schicken.
+
 ## Wenn etwas schiefgeht
 
 Schick Claude einfach den Text aus dem Fenster: mit der Maus markieren, Strg+C, im Chat einfügen. Ein Foto vom Bildschirm geht auch. Häufige Fälle:

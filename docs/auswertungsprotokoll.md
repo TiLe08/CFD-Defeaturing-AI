@@ -212,3 +212,29 @@ Spezifitätsgewinn (+31 pp, 4/4 Folds) stabil bleibt. Diese Abweichung wurde
    (Anhang Netzstudie), keine Labels und keine Hypothese.
 
 Aufruf: `windows/14_GCI_nachrechnen.bat` (`scripts/run_gci_nachrechnen.sh`).
+
+## Abweichung 6 (17.12.2026, explorativ, nach Kenntnis der Ergebnisse)
+
+Grund: H3 wurde mit `qwen2.5:7b` widerlegt, einem kleinen lokalen Modell. Offen
+ist, ob das am Ansatz (LLM mit Deskriptoren als Text) oder nur an der Größe des
+Modells liegt. Die Abweichung wurde **nach** dem qwen-Ergebnis festgelegt, ist
+deshalb explorativ und ändert die Bewertung von H3 nicht: H3 bleibt widerlegt.
+
+- Modell: Gemini über die Google-API (`gemini-4-carbon`, ersatzweise
+  `gemini-4-hydrogen`), Standard-Temperatur von Google (für Modelle mit
+  Denkphase wird von Temperatur 0 abgeraten), Denkstufe „low“, JSON-Antwort.
+- Stichprobe: je Familie F1–F4 30 Features, innerhalb der Familie nach Label
+  (Druck, τ = 1 %) geschichtet, Seed fest (`models/llm_gemini.py`,
+  `sample_features`). 120 Features, 480 Abfragen.
+- Prompts, Beispiele (k = 5, LOFO) und Reihenfolge der drei L1-Wiederholungen
+  sind dieselben wie im qwen-Lauf; Auswertung wie Teil 2 (ungültig = behalten,
+  L1 per Mehrheit).
+- Verglichen werden B1, M1_flow, qwen L0/L1 und Gemini L0/L1 auf genau dieser
+  Stichprobe. Zusätzlich: Anteil der Antworten, deren Entscheidung der eigenen
+  ΔQ-Schätzung widerspricht, Vielfalt der L0-Schätzungen, MAE der Schätzung,
+  Übereinstimmung der L1-Wiederholungen, Token und Kosten.
+- Kostengrenze je Lauf (15 USD bzw. 6 USD); der API-Schlüssel wird nicht gespeichert.
+- Grenze: 30 Features je Familie, die Spezifität je Fold beruht auf etwa
+  15–22 nicht relevanten Features; Unterschiede unter etwa 10 pp sind nicht belastbar.
+
+Aufruf: `windows/15_LLM_Gemini.bat` (`scripts/run_llm_gemini.sh`).
