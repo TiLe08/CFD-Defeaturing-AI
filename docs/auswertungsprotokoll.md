@@ -233,7 +233,7 @@ deshalb explorativ und ändert die Bewertung von H3 nicht: H3 bleibt widerlegt.
   Stichprobe. Zusätzlich: Anteil der Antworten, deren Entscheidung der eigenen
   ΔQ-Schätzung widerspricht, Vielfalt der L0-Schätzungen, MAE der Schätzung,
   Übereinstimmung der L1-Wiederholungen, Token und Kosten.
-- Kostengrenze 12 USD je Lauf; der API-Schlüssel wird nicht gespeichert.
+- Kostengrenze 18 USD je Lauf (Guthaben 19 USD); der API-Schlüssel wird nicht gespeichert.
 - Grenze: 30 Features je Familie, die Spezifität je Fold beruht auf etwa
   15–22 nicht relevanten Features; Unterschiede unter etwa 10 pp sind nicht belastbar.
 

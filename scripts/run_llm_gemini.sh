@@ -41,7 +41,7 @@ echo "  qwen-Antworten: ${QWEN:-nicht gefunden (Vergleich dann ohne qwen)}"
 
 echo
 MODEL="gemini-4-neon"
-MAXUSD=12
+MAXUSD=18  # Tims Guthaben 19 USD, 1 USD Abstand fuer Rundung und Abrechnung
 echo "=== Modell: $MODEL (etwa 4-11 USD für den ganzen Lauf)"
 echo "  Kostengrenze $MAXUSD USD, danach hält der Lauf an. Ein neuer Start macht weiter."
 

@@ -313,7 +313,7 @@ def main(argv=None):
     ap.add_argument("--qwen-cache", type=Path,
                     default=Path("results") / "ap6_llm" / "antworten_qwen2.5_7b.jsonl")
     ap.add_argument("--per-family", type=int, default=PER_FAMILY)
-    ap.add_argument("--max-usd", type=float, default=15.0)
+    ap.add_argument("--max-usd", type=float, default=18.0)
     ap.add_argument("--thinking", default="low", help="thinkingLevel, leer = Modellstandard")
     ap.add_argument("--check", action="store_true", help="nur eine Testabfrage")
     a = ap.parse_args(argv)

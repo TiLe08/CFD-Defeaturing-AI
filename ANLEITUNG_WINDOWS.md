@@ -137,7 +137,7 @@ Dieselben Fragen wie in Schritt 9 gehen an ein großes Gemini-Modell über die G
 
 1. Doppelklick auf `Aktualisieren` (holt den neuen Code).
 2. Doppelklick auf `15_LLM_Gemini`.
-3. Das Modell ist `gemini-4-neon` (etwa 4–11 USD, Kostengrenze 12 USD). Es hat keine Gratis-Stufe, für den Schlüssel muss in Google AI Studio die Abrechnung eingerichtet sein.
+3. Das Modell ist `gemini-4-neon` (etwa 4–11 USD, Kostengrenze 18 USD, knapp unter deinem Guthaben von 19 USD). Es hat keine Gratis-Stufe, für den Schlüssel muss in Google AI Studio die Abrechnung eingerichtet sein.
 4. Dann den API-Schlüssel einfügen: in Google AI Studio kopieren, im Fenster **Rechtsklick** (fügt ein), Enter. Man sieht dabei nichts, das ist Absicht. Der Schlüssel wird nirgends gespeichert. **Schick den Schlüssel nie an Claude oder in den Chat.**
 5. Zuerst kommt eine Testabfrage. Geht sie schief, steht die Meldung von Google im Fenster, darunter was zu tun ist.
 6. Das Fenster offen lassen, bis `FERTIG` erscheint. Ist die Kostengrenze erreicht, hält der Lauf an; ein neuer Start fragt nur die fehlenden Antworten ab. Danach öffnet sich ein Ordner `CFD-Ergebnisse\llm_gemini_<Datum>`.
